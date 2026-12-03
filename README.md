@@ -16,7 +16,17 @@ npm run cli -- help
 ```
 
 ## CLI
-`localequeue <scan|queue|diff|copy|version>` — see `localequeue help`.
+`localequeue <scan|queue|diff|copy|mark|version>` — see `localequeue help`.
+
+```sh
+npm run cli -- scan                 # locale/reference counts
+npm run cli -- queue --json         # machine-readable queue
+npm run cli -- diff --key greeting
+npm run cli -- copy --key greeting --mode target --locale de
+npm run cli -- mark                 # mark current keys as translated
+```
+
+Global options: `-C/--root <dir>`, `--json`, `--locales-dir`, `--source-dir`, `--source-locale`, `--no-clipboard`, `--open`, `--all`.
 
 ## Web UI
 
