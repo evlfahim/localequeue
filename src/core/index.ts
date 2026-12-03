@@ -27,6 +27,7 @@ export interface ScanResult {
 import { parseLocaleDir } from './parsers/index.js';
 import { scanSources } from './scanner/index.js';
 import { buildKeyMap, detectStale, loadState } from './map/index.js';
+import { buildQueue } from './queue/index.js';
 import { join } from 'node:path';
 import { existsSync } from 'node:fs';
 
@@ -46,3 +47,9 @@ export function scanWithMap(root: string, opts: { localesDir?: string; sourceDir
   return { locales, references, map };
 }
 export * from './diff/index.js';
+export * from './queue/index.js';
+
+export function queue(root: string, opts: { localesDir?: string; sourceDir?: string; sourceLocale?: string; actionableOnly?: boolean } = {}) {
+  const { map } = scanWithMap(root, opts);
+  return buildQueue(map.entries, { actionableOnly: opts.actionableOnly });
+}
