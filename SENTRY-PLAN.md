@@ -40,5 +40,5 @@ VS Code extension wraps the same TypeScript core via a thin extension host (tree
 - [x] 11. Write README with run instructions and VS Code plugin wrapping guide
 - [x] 12. Implement PO and XLIFF parsers (or drop the promise) and make parseLocaleDir include .po/.xlf/.xliff
 - [x] 13. Make the server pass the same sourceLocale default (e.g. 'en' when present) as the CLI
-- [ ] 14. Handle EADDRINUSE and invalid root with clean error messages and non-500 responses
+- [x] 14. Handle EADDRINUSE and invalid root with clean error messages and non-500 responses
 - [ ] 15. Extend export --check to gate on never-translated keys (or document the gap)
