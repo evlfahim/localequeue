@@ -45,3 +45,4 @@ export function scanWithMap(root: string, opts: { localesDir?: string; sourceDir
   detectStale(map.entries, state);
   return { locales, references, map };
 }
+export * from './diff/index.js';
