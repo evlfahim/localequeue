@@ -24,7 +24,15 @@ npm run cli -- queue --json         # machine-readable queue
 npm run cli -- diff --key greeting
 npm run cli -- copy --key greeting --mode target --locale de
 npm run cli -- mark                 # mark current keys as translated
+npm run cli -- export               # CI-friendly JSON report
+npm run cli -- export --check --max-stale 0 --max-missing 0   # CI gate (exit 1 on failure)
 ```
+
+## CI export
+`localequeue export` emits a single JSON report (version, totals, queue, diffs, grid, locales) suitable for CI. `localequeue export --check --max-stale N --max-missing M` exits non-zero when thresholds are exceeded.
+
+## Sample project
+`examples/sample-project/` is a tiny fixture (en/de/fr locales + a source file) used for docs and smoke tests. See its README for example commands.
 
 Global options: `-C/--root <dir>`, `--json`, `--locales-dir`, `--source-dir`, `--source-locale`, `--no-clipboard`, `--open`, `--all`.
 

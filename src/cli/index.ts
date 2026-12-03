@@ -2,6 +2,7 @@
 import {
   CORE_VERSION, scan, scanWithMap, queue, queueToJSON, diffAll,
   formatCopyText, copyToClipboard, openTargets, openInFile, markTranslated,
+  exportToJSON, exportCheck,
 } from '../core/index.js';
 import type { KeyEntry } from '../core/index.js';
 
@@ -19,6 +20,9 @@ interface CliArgs {
   open?: boolean;
   mark?: boolean;
   actionableOnly?: boolean;
+  check?: boolean;
+  maxStale?: number;
+  maxMissing?: number;
 }
 
 function parseArgs(argv: string[]): CliArgs {
@@ -41,6 +45,9 @@ function parseArgs(argv: string[]): CliArgs {
     else if (a === '--open') out.open = true;
     else if (a === '--mark') out.mark = true;
     else if (a === '--all') out.actionableOnly = false;
+    else if (a === '--check') out.check = true;
+    else if (a === '--max-stale') out.maxStale = Number(next());
+    else if (a === '--max-missing') out.maxMissing = Number(next());
     else if (a === '--help' || a === '-h') out.cmd = 'help';
     else throw new Error(`Unknown option: ${a}`);
   }
@@ -55,6 +62,7 @@ Commands:
   diff    Show per-key locale diffs
   copy    Copy a key value to clipboard (or print)
   mark    Mark current keys as translated (updates .localequeue/state.json)
+  export  CI-friendly JSON export (or --check gate)
   version Print version
 Options:
   -C, --root <dir>        Project root (default: cwd)
@@ -68,6 +76,9 @@ Options:
   --no-clipboard          Print instead of copying to clipboard
   --open                  Open first code reference in editor
   --all                   queue: include fresh keys
+  --check                 export: run CI gate instead of printing JSON
+  --max-stale <n>         export --check: fail if stale keys exceed n
+  --max-missing <n>       export --check: fail if missing keys exceed n
   --mark                  mark current keys as translated
 `;
 
@@ -157,6 +168,21 @@ async function main() {
     if (!entries.length) { console.error('No matching keys'); process.exit(1); }
     markTranslated(cli.root, entries);
     console.log(`Marked ${entries.length} key(s) as translated`);
+    return;
+  }
+
+  if (cli.cmd === 'export') {
+    if (cli.check) {
+      const { code, report, failures } = exportCheck(cli.root, { ...opts, maxStale: cli.maxStale, maxMissing: cli.maxMissing });
+      if (cli.json) { console.log(JSON.stringify({ code, failures, report }, null, 2)); }
+      else {
+        if (failures.length) console.error('FAIL: ' + failures.join('; '));
+        else console.log('OK: within thresholds');
+        console.log(`stale=${report.totals.stale} missing=${report.totals.missing} keys=${report.totals.keys}`);
+      }
+      process.exit(code);
+    }
+    console.log(exportToJSON(cli.root, opts));
     return;
   }
 

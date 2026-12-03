@@ -1,0 +1,6 @@
+{
+  "greeting": "Bonjour {name}",
+  "farewell": "Au revoir",
+  "welcome": "Bienvenue chez {app}",
+  "settings.title": "Paramètres"
+}

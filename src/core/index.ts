@@ -54,3 +54,4 @@ export function queue(root: string, opts: { localesDir?: string; sourceDir?: str
   return buildQueue(map.entries, { actionableOnly: opts.actionableOnly });
 }
 export * from './actions/index.js';
+export * from './export/index.js';
