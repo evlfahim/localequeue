@@ -53,3 +53,4 @@ export function queue(root: string, opts: { localesDir?: string; sourceDir?: str
   const { map } = scanWithMap(root, opts);
   return buildQueue(map.entries, { actionableOnly: opts.actionableOnly });
 }
+export * from './actions/index.js';
