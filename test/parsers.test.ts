@@ -53,3 +53,31 @@ describe('parseYaml', () => {
     expect(parseYaml('a:\n  b: c\n  d:\n    e: f\n')).toEqual({ 'a.b': 'c', 'a.d.e': 'f' });
   });
 });
+
+import { parsePo, parseXliff } from '../src/core/parsers/index.js';
+
+describe('parsePo', () => {
+  it('parses simple msgid/msgstr pairs', () => {
+    const src = `msgid ""\nmsgstr "Content-Type: text/plain; charset=UTF-8\\n"\n\nmsgid "hello"\nmsgstr "hallo"\n\nmsgid "world"\nmsgstr "welt"\n`;
+    expect(parsePo(src)).toEqual({ hello: 'hallo', world: 'welt' });
+  });
+  it('joins multi-line strings', () => {
+    const src = `msgid ""\nmsgstr ""\n\nmsgid "long"\nmsgstr "line1 "\n"line2"\n`;
+    expect(parsePo(src)).toEqual({ long: 'line1 line2' });
+  });
+  it('unescapes sequences', () => {
+    const src = `msgid "a\\nb"\nmsgstr "x\\ty"\n`;
+    expect(parsePo(src)).toEqual({ 'a\nb': 'x\ty' });
+  });
+});
+
+describe('parseXliff', () => {
+  it('parses trans-units with target', () => {
+    const src = `<?xml version="1.0"?><xliff version="1.2"><file><body><trans-unit id="hello"><source>Hello</source><target>Hallo</target></trans-unit><trans-unit id="world"><source>World</source><target>Welt</target></trans-unit></body></file></xliff>`;
+    expect(parseXliff(src)).toEqual({ hello: 'Hallo', world: 'Welt' });
+  });
+  it('falls back to source when target missing', () => {
+    const src = `<?xml version="1.0"?><xliff><file><body><trans-unit id="a"><source>A</source></trans-unit></body></file></xliff>`;
+    expect(parseXliff(src)).toEqual({ a: 'A' });
+  });
+});
