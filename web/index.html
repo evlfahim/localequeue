@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LocaleQueue</title>
+<link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+<header>
+  <h1>LocaleQueue</h1>
+  <div class="controls">
+    <input id="root" type="text" placeholder="project root path" />
+    <button id="refresh">Refresh</button>
+  </div>
+</header>
+<main>
+  <section id="queue-panel" class="panel">
+    <h2>Stale-key queue</h2>
+    <div id="queue-summary" class="summary"></div>
+    <ul id="queue-list"></ul>
+  </section>
+  <section id="diff-panel" class="panel">
+    <h2>Locale diffs</h2>
+    <div id="diff-list"></div>
+  </section>
+  <section id="grid-panel" class="panel">
+    <h2>Grid</h2>
+    <div id="grid-wrap"></div>
+  </section>
+</main>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
