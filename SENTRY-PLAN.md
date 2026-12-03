@@ -32,7 +32,7 @@ VS Code extension wraps the same TypeScript core via a thin extension host (tree
 - [x] 3. Implement source-code reference scanner (t('key'), i18n.t, $t, _()) with unit tests
 - [x] 4. Build key→code-reference map and stale-key detection (source hash vs stored translation hash)
 - [x] 5. Implement locale diff engine (missing, placeholder mismatch, expansion risk) with unit tests
-- [ ] 6. Build the queue: rank stale keys by usage frequency and staleness, output JSON
+- [x] 6. Build the queue: rank stale keys by usage frequency and staleness, output JSON
 - [ ] 7. Implement one-click copy/edit actions (clipboard copy, open-in-file, inline grid edit)
 - [ ] 8. Build local web UI (Vite) showing queue, diffs, and grid; wire to core engine
 - [ ] 9. Add CLI commands: scan, queue, diff, copy
