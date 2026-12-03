@@ -29,7 +29,7 @@ VS Code extension wraps the same TypeScript core via a thin extension host (tree
 ## Steps
 - [x] 1. Scaffold npm project with TypeScript, vitest, and a src/core + src/cli layout
 - [x] 2. Implement locale file parsers (JSON/JSONC/YAML) with unit tests
-- [ ] 3. Implement source-code reference scanner (t('key'), i18n.t, $t, _()) with unit tests
+- [x] 3. Implement source-code reference scanner (t('key'), i18n.t, $t, _()) with unit tests
 - [ ] 4. Build key→code-reference map and stale-key detection (source hash vs stored translation hash)
 - [ ] 5. Implement locale diff engine (missing, placeholder mismatch, expansion risk) with unit tests
 - [ ] 6. Build the queue: rank stale keys by usage frequency and staleness, output JSON
