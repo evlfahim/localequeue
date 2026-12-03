@@ -1,5 +1,6 @@
 export * from './parsers/index.js';
 export * from './scanner/index.js';
+export * from './map/index.js';
 
 export const CORE_VERSION = '0.1.0';
 
@@ -23,6 +24,24 @@ export interface ScanResult {
   references: KeyReference[];
 }
 
-export function scan(_root: string): ScanResult {
-  return { locales: [], references: [] };
+import { parseLocaleDir } from './parsers/index.js';
+import { scanSources } from './scanner/index.js';
+import { buildKeyMap, detectStale, loadState } from './map/index.js';
+import { join } from 'node:path';
+import { existsSync } from 'node:fs';
+
+export function scan(root: string, opts: { localesDir?: string; sourceDir?: string } = {}): ScanResult {
+  const localesDir = opts.localesDir ?? join(root, 'locales');
+  const sourceDir = opts.sourceDir ?? root;
+  const locales = existsSync(localesDir) ? parseLocaleDir(localesDir) : [];
+  const references = scanSources(sourceDir);
+  return { locales, references };
+}
+
+export function scanWithMap(root: string, opts: { localesDir?: string; sourceDir?: string; sourceLocale?: string } = {}) {
+  const { locales, references } = scan(root, opts);
+  const map = buildKeyMap(locales, references, opts.sourceLocale);
+  const state = loadState(root);
+  detectStale(map.entries, state);
+  return { locales, references, map };
 }
