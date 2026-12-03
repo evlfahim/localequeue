@@ -70,11 +70,12 @@ export function exportToJSON(root: string, opts: ExportOptions = {}): string {
 }
 
 /** Fail-fast CI gate: returns non-zero exit code (0 = pass). */
-export function exportCheck(root: string, opts: ExportOptions & { maxStale?: number; maxMissing?: number } = {}): { code: number; report: ExportReport; failures: string[] } {
+export function exportCheck(root: string, opts: ExportOptions & { maxStale?: number; maxMissing?: number; maxNeverTranslated?: number } = {}): { code: number; report: ExportReport; failures: string[] } {
   const report = buildExport(root, opts);
   const failures: string[] = [];
   if (opts.maxStale !== undefined && report.totals.stale > opts.maxStale) failures.push(`stale keys ${report.totals.stale} > max ${opts.maxStale}`);
   if (opts.maxMissing !== undefined && report.totals.missing > opts.maxMissing) failures.push(`missing keys ${report.totals.missing} > max ${opts.maxMissing}`);
+  if (opts.maxNeverTranslated !== undefined && report.totals.neverTranslated > opts.maxNeverTranslated) failures.push(`never-translated keys ${report.totals.neverTranslated} > max ${opts.maxNeverTranslated}`);
   return { code: failures.length ? 1 : 0, report, failures };
 }
 

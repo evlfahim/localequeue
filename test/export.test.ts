@@ -45,3 +45,13 @@ describe('export', () => {
     expect(pass.code).toBe(0);
   });
 });
+
+describe('exportCheck never-translated gate', () => {
+  it('fails when never-translated exceeds threshold', () => {
+    const r = exportCheck(root, { sourceLocale: 'en', maxNeverTranslated: 0 });
+    expect(r.code).toBe(1);
+    expect(r.failures.some((f) => f.includes('never-translated'))).toBe(true);
+    const pass = exportCheck(root, { sourceLocale: 'en', maxNeverTranslated: 100 });
+    expect(pass.code).toBe(0);
+  });
+});

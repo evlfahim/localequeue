@@ -13,7 +13,7 @@ Every translation key is tied to its implementation: LocaleQueue scans your loca
 - **Locale diff engine** — missing locales, placeholder mismatch (`{name}`, `%{name}`, `{{name}}`, `%s`/`%d`), expansion-risk ratio vs source (`src/core/diff/`)
 - **Prioritized queue** — stale / never-translated / missing keys ranked by usage frequency + staleness weights (`src/core/queue/`)
 - **One-click actions** — copy source/target/all-locale values to clipboard, open key in file, inline grid edit (`src/core/actions/`)
-- **CI export** — single JSON report + `--check` gate with `--max-stale` / `--max-missing` thresholds (`src/core/export/`)
+- **CI export** — single JSON report + `--check` gate with `--max-stale` / `--max-missing` / `--max-never-translated` thresholds (`src/core/export/`)
 - **Local web UI** — queue, diffs, inline-editable grid (`web/` + `src/server/`)
 - **CLI** — `scan`, `queue`, `diff`, `copy`, `mark`, `export`, `version`
 
@@ -54,7 +54,7 @@ Global options: `-C/--root <dir>`, `--json`, `--locales-dir`, `--source-dir`, `-
 
 ## CI export
 
-`localequeue export` emits a single JSON report (version, totals, queue, diffs, grid, locales) suitable for CI. `localequeue export --check --max-stale N --max-missing M` exits non-zero when thresholds are exceeded.
+`localequeue export` emits a single JSON report (version, totals, queue, diffs, grid, locales) suitable for CI. `localequeue export --check --max-stale N --max-missing M --max-never-translated K` exits non-zero when any threshold is exceeded.
 
 ## Web UI
 

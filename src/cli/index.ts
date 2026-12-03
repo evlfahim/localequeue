@@ -23,6 +23,7 @@ interface CliArgs {
   check?: boolean;
   maxStale?: number;
   maxMissing?: number;
+  maxNeverTranslated?: number;
 }
 
 function parseArgs(argv: string[]): CliArgs {
@@ -48,6 +49,7 @@ function parseArgs(argv: string[]): CliArgs {
     else if (a === '--check') out.check = true;
     else if (a === '--max-stale') out.maxStale = Number(next());
     else if (a === '--max-missing') out.maxMissing = Number(next());
+    else if (a === '--max-never-translated') out.maxNeverTranslated = Number(next());
     else if (a === '--help' || a === '-h') out.cmd = 'help';
     else throw new Error(`Unknown option: ${a}`);
   }
@@ -79,6 +81,7 @@ Options:
   --check                 export: run CI gate instead of printing JSON
   --max-stale <n>         export --check: fail if stale keys exceed n
   --max-missing <n>       export --check: fail if missing keys exceed n
+  --max-never-translated <n>  export --check: fail if never-translated keys exceed n
   --mark                  mark current keys as translated
 `;
 
@@ -177,12 +180,12 @@ async function main() {
 
   if (cli.cmd === 'export') {
     if (cli.check) {
-      const { code, report, failures } = exportCheck(cli.root, { ...opts, maxStale: cli.maxStale, maxMissing: cli.maxMissing });
+      const { code, report, failures } = exportCheck(cli.root, { ...opts, maxStale: cli.maxStale, maxMissing: cli.maxMissing, maxNeverTranslated: cli.maxNeverTranslated });
       if (cli.json) { console.log(JSON.stringify({ code, failures, report }, null, 2)); }
       else {
         if (failures.length) console.error('FAIL: ' + failures.join('; '));
         else console.log('OK: within thresholds');
-        console.log(`stale=${report.totals.stale} missing=${report.totals.missing} keys=${report.totals.keys}`);
+        console.log(`stale=${report.totals.stale} missing=${report.totals.missing} never-translated=${report.totals.neverTranslated} keys=${report.totals.keys}`);
       }
       process.exit(code);
     }
