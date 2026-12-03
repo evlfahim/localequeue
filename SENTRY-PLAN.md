@@ -37,4 +37,4 @@ VS Code extension wraps the same TypeScript core via a thin extension host (tree
 - [x] 8. Build local web UI (Vite) showing queue, diffs, and grid; wire to core engine
 - [x] 9. Add CLI commands: scan, queue, diff, copy
 - [x] 10. Add CI-friendly JSON export and a sample fixture project
-- [ ] 11. Write README with run instructions and VS Code plugin wrapping guide
+- [x] 11. Write README with run instructions and VS Code plugin wrapping guide
