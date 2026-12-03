@@ -27,7 +27,7 @@ TypeScript/Node core engine (locale parser, reference scanner, diff/queue logic)
 VS Code extension wraps the same TypeScript core via a thin extension host (tree view, hover, code actions); core stays UI-agnostic and testable via CLI
 
 ## Steps
-- [ ] 1. Scaffold npm project with TypeScript, vitest, and a src/core + src/cli layout
+- [x] 1. Scaffold npm project with TypeScript, vitest, and a src/core + src/cli layout
 - [ ] 2. Implement locale file parsers (JSON/JSONC/YAML) with unit tests
 - [ ] 3. Implement source-code reference scanner (t('key'), i18n.t, $t, _()) with unit tests
 - [ ] 4. Build key→code-reference map and stale-key detection (source hash vs stored translation hash)
