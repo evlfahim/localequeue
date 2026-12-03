@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, extname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { scanWithMap, buildQueue, diffAll, buildGridRows, formatCopyText } from '../core/index.js';
+import { scan, scanWithMap, buildQueue, diffAll, buildGridRows, formatCopyText } from '../core/index.js';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 const ROOT = join(__dirname, '..', '..');
@@ -21,8 +21,12 @@ function send(res: import('node:http').ServerResponse, status: number, body: str
 
 async function handleApi(url: URL, res: import('node:http').ServerResponse) {
   const root = url.searchParams.get('root') ?? process.cwd();
-  const sourceLocale = url.searchParams.get('sourceLocale') ?? undefined;
+  let sourceLocale = url.searchParams.get('sourceLocale') ?? undefined;
   try {
+    if (!sourceLocale) {
+      const { locales } = scan(root, {});
+      if (locales.some((l) => l.locale === 'en')) sourceLocale = 'en';
+    }
     const { map } = scanWithMap(root, { sourceLocale });
     const queue = buildQueue(map.entries, { actionableOnly: false });
     const diffs = diffAll(map.entries, map.sourceLocale);
