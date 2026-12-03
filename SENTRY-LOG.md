@@ -1,0 +1,1 @@
+- 2026-12-03 08:52 Step 1 done: Scaffolded LocaleQueue npm project: TypeScript (NodeNext, strict), vitest, tsx; src/core (engine entry with LocaleFile/KeyReference/ScanResult types + scan stub) and src/cli (localequeue CLI with help/version); unit test passes; build and CLI verified; README added; committed.
