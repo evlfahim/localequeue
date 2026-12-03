@@ -32,8 +32,9 @@ function walk(dir: string, out: string[]): void {
   for (const entry of readdirSync(dir)) {
     if (SKIP_DIRS.has(entry)) continue;
     const p = join(dir, entry);
-    const st = statSync(p);
-    if (st.isDirectory()) walk(p, out);
+    let st;
+    try { st = statSync(p); } catch { continue; }
+    if (st.isDirectory()) { try { walk(p, out); } catch { /* skip unreadable dir */ } }
     else if (SOURCE_EXTS.has(extname(entry).toLowerCase())) out.push(p);
   }
 }

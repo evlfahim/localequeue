@@ -98,6 +98,10 @@ async function main() {
   if (cli.cmd === 'help') { console.log(HELP); return; }
   if (cli.cmd === 'version' || cli.cmd === '--version' || cli.cmd === '-v') { console.log(CORE_VERSION); return; }
 
+  const { existsSync, statSync } = await import('node:fs');
+  if (!existsSync(cli.root)) { console.error(`Error: root path does not exist: ${cli.root}`); process.exit(1); }
+  if (!statSync(cli.root).isDirectory()) { console.error(`Error: root path is not a directory: ${cli.root}`); process.exit(1); }
+
   const opts = { localesDir: cli.localesDir, sourceDir: cli.sourceDir, sourceLocale: cli.sourceLocale };
   // Default source locale: 'en' if present, else first locale (core default)
   if (!cli.sourceLocale) {
@@ -190,4 +194,8 @@ async function main() {
   process.exit(1);
 }
 
-main().catch((e) => { console.error((e as Error).message); process.exit(1); });
+main().catch((e) => {
+  const msg = (e as Error).message ?? String(e);
+  console.error(`Error: ${msg}`);
+  process.exit(1);
+});

@@ -1,8 +1,9 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { existsSync, statSync } from 'node:fs';
 import { join, extname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { scan, scanWithMap, buildQueue, diffAll, buildGridRows, formatCopyText } from '../core/index.js';
+import { scan, scanWithMap, buildQueue, diffAll, buildGridRows } from '../core/index.js';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 const ROOT = join(__dirname, '..', '..');
@@ -19,8 +20,21 @@ function send(res: import('node:http').ServerResponse, status: number, body: str
   res.end(body);
 }
 
+function validateRoot(root: string): string | null {
+  if (!root || !root.trim()) return 'Missing root path';
+  if (!existsSync(root)) return `Root path does not exist: ${root}`;
+  try {
+    if (!statSync(root).isDirectory()) return `Root path is not a directory: ${root}`;
+  } catch (err) {
+    return `Cannot access root path: ${root} (${(err as Error).message})`;
+  }
+  return null;
+}
+
 async function handleApi(url: URL, res: import('node:http').ServerResponse) {
   const root = url.searchParams.get('root') ?? process.cwd();
+  const rootError = validateRoot(root);
+  if (rootError) return send(res, 400, JSON.stringify({ error: rootError, root }));
   let sourceLocale = url.searchParams.get('sourceLocale') ?? undefined;
   try {
     if (!sourceLocale) {
@@ -42,7 +56,7 @@ async function handleApi(url: URL, res: import('node:http').ServerResponse) {
       entries: map.entries,
     }));
   } catch (err) {
-    send(res, 500, JSON.stringify({ error: String(err) }));
+    send(res, 500, JSON.stringify({ error: `Failed to scan root: ${(err as Error).message}`, root }));
   }
 }
 
@@ -64,10 +78,25 @@ async function handleStatic(pathname: string, res: import('node:http').ServerRes
   }
 }
 
-createServer(async (req, res) => {
-  const url = new URL(req.url ?? '/', 'http://localhost');
-  if (url.pathname.startsWith('/api/')) return handleApi(url, res);
-  return handleStatic(url.pathname, res);
-}).listen(PORT, () => {
+const server = createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url ?? '/', 'http://localhost');
+    if (url.pathname.startsWith('/api/')) return await handleApi(url, res);
+    return await handleStatic(url.pathname, res);
+  } catch (err) {
+    send(res, 500, JSON.stringify({ error: (err as Error).message }));
+  }
+});
+
+server.on('error', (err: NodeJS.ErrnoException) => {
+  if (err.code === 'EADDRINUSE') {
+    console.error(`Error: port ${PORT} is already in use. Set PORT to a different port (e.g. PORT=4174 npm run serve).`);
+    process.exit(1);
+  }
+  console.error(`Server error: ${err.message}`);
+  process.exit(1);
+});
+
+server.listen(PORT, () => {
   console.log(`LocaleQueue web UI on http://localhost:${PORT}`);
 });
